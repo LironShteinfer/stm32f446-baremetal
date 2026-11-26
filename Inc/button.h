@@ -7,6 +7,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+
 #define BUTTON_DEBOUNCE_MS  20U
 
 void button_init(uint32_t priority);
