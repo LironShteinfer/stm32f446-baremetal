@@ -35,6 +35,7 @@ target_sources(${PROJECT_NAME} PRIVATE
   Src/gpio.c
   Src/systick.c
   Src/timer.c
+  Src/button.c
 )
 
 # Add include directories
