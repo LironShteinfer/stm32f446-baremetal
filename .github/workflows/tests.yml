@@ -13,7 +13,7 @@ jobs:
       - name: Build tests (with AddressSanitizer + UBSan)
         run: |
           mkdir -p build
-          gcc -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined \
+          gcc -std=c11 -Wall -Wextra -Werror -funsigned-char -fsanitize=address,undefined \
               -I Inc \
               tests/test_main.c tests/test_ringbuf.c tests/test_cli.c \
               Src/ringbuf.c Src/cli.c \

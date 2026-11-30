@@ -5,7 +5,7 @@ rem Run from anywhere:  tests\run_tests.bat
 cd /d "%~dp0.."
 if not exist build mkdir build
 
-gcc -std=c11 -Wall -Wextra -Werror -I Inc ^
+gcc -std=c11 -Wall -Wextra -Werror -funsigned-char -I Inc ^
     tests\test_main.c tests\test_ringbuf.c tests\test_cli.c ^
     Src\ringbuf.c Src\cli.c ^
     -o build\host_tests.exe
