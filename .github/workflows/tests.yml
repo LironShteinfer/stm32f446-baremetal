@@ -1,0 +1,24 @@
+# Runs the host unit tests (tests/) on GitHub's servers on every push.
+# The result shows as a green check or red X next to each commit.
+name: host-tests
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build tests (with AddressSanitizer + UBSan)
+        run: |
+          mkdir -p build
+          gcc -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined \
+              -I Inc \
+              tests/test_main.c tests/test_ringbuf.c tests/test_cli.c \
+              Src/ringbuf.c Src/cli.c \
+              -o build/host_tests
+
+      - name: Run tests
+        working-directory: build
+        run: ./host_tests
