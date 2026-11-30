@@ -38,6 +38,8 @@ target_sources(${PROJECT_NAME} PRIVATE
   Src/button.c
   Src/uart.c
   Src/ringbuf.c
+  Src/cli.c
+  Src/led.c
 )
 
 # Add include directories
