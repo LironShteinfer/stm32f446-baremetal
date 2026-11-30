@@ -1,5 +1,7 @@
 # STM32F446RE Bare-Metal Drivers
 
+[![host-tests](https://github.com/LironShteinfer/stm32f446-baremetal/actions/workflows/tests.yml/badge.svg)](https://github.com/LironShteinfer/stm32f446-baremetal/actions/workflows/tests.yml)
+
 Register-level drivers for the **NUCLEO-F446RE** (STM32F446RE, ARM Cortex-M4), written in C without the ST HAL. Every peripheral is configured directly through its registers, using only the CMSIS device headers for register definitions, following the STM32F446 reference manual (RM0390).
 
 > **Status:** work in progress, built in milestones. **v0.2** adds an interrupt-driven UART with a command line on the ST-LINK virtual COM port. See the [roadmap](#roadmap) for what comes next.
@@ -63,6 +65,20 @@ cmake --build --preset Debug  # build -> build/Debug/stm32f446-baremetal.elf
 
 Use the `Release` preset for an optimized (`-Os`) build. The project compiles without warnings with `-Wall -Wextra -Wpedantic`.
 
+## Unit tests (on the PC)
+
+The hardware-independent modules (ring buffer and command line) are tested on the host with a normal `gcc`, no board needed. The CLI is fed characters one by one and runs fake command handlers that record how they were called, so the tests see exactly what the parser decided. GitHub Actions runs the tests on every push, with AddressSanitizer and UndefinedBehaviorSanitizer, and with `-funsigned-char` so `char` behaves as on ARM.
+
+```bash
+# Linux / macOS
+gcc -std=c11 -Wall -Wextra -Werror -funsigned-char -I Inc \
+    tests/test_main.c tests/test_ringbuf.c tests/test_cli.c Src/ringbuf.c Src/cli.c -o host_tests
+./host_tests
+
+# Windows (MinGW gcc)
+tests\run_tests.bat
+```
+
 ## Flash and debug
 
 - **VS Code:** with the STM32Cube extension, use the included launch configuration **"STM32Cube: Launch ST-Link GDB Server"** (`.vscode/launch.json`). It builds, flashes and stops at `main`.
@@ -71,6 +87,8 @@ Use the `Release` preset for an optimized (`-Os`) build. The project compiles wi
 ## Project structure
 
 ```
+tests/                   host unit tests (ring buffer, CLI)
+.github/workflows/       CI: builds and runs the host tests on every push
 Inc/                     driver headers and board configuration
 Src/                     driver sources, main.c, system init, startup code, newlib syscalls
 Drivers/CMSIS/           ARM CMSIS core and ST STM32F4 device headers (register definitions only)
